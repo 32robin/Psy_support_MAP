@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>재난 심리지원 활동가 MAP</title>
+<title>직역별 공공 심리지원 서비스 제공자 MAP</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -133,10 +133,12 @@ tailwind.config = {
       <div class="flex flex-wrap gap-x-3 gap-y-1">
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#3B82F6;display:inline-block"></span>상담심리</span>
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#8B5CF6;display:inline-block"></span>임상심리</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#06B6D4;display:inline-block"></span>상담</span>
+        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#06B6D4;display:inline-block"></span>상담학</span>
+        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EC4899;display:inline-block"></span>심리학</span>
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EAB308;display:inline-block"></span>간호</span>
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#F97316;display:inline-block"></span>사회복지</span>
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block"></span>정신의학</span>
+        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block"></span>KSTSS</span>
         <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#6783b7;display:inline-block"></span>기타</span>
       </div>
     </div>
@@ -244,10 +246,12 @@ function adminClearData() {
 const FIELD_COLORS = {
   '상담심리': { bg:'#3B82F6', light:'#EFF6FF', text:'#1D4ED8', border:'#3B82F6' },
   '임상심리': { bg:'#8B5CF6', light:'#F5F3FF', text:'#6D28D9', border:'#8B5CF6' },
-  '상담':     { bg:'#06B6D4', light:'#ECFEFF', text:'#0891B2', border:'#06B6D4' },
+  '상담학':   { bg:'#06B6D4', light:'#ECFEFF', text:'#0891B2', border:'#06B6D4' },
+  '심리학':   { bg:'#EC4899', light:'#FDF2F8', text:'#BE185D', border:'#EC4899' },
   '간호':     { bg:'#EAB308', light:'#FEFCE8', text:'#A16207', border:'#EAB308' },
   '사회복지': { bg:'#F97316', light:'#FFF7ED', text:'#C2410C', border:'#F97316' },
   '정신의학': { bg:'#22C55E', light:'#F0FDF4', text:'#15803D', border:'#22C55E' },
+  'KSTSS':    { bg:'#EF4444', light:'#FEF2F2', text:'#B91C1C', border:'#EF4444' },
 };
 const DEFAULT_COLOR = { bg:'#6783b7', light:'#f0f3f8', text:'#4a6fa5', border:'#6783b7' };
 function getFieldColor(직역) {
