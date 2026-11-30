@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>직역별 공공 심리지원 서비스 제공자 MAP</title>
+<title>심리지원 서비스 제공자 찾기 서비스</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -40,15 +40,38 @@ tailwind.config = {
   .spinner { border:3px solid #d9e0ed; border-top-color:#0ea5e9; border-radius:50%; width:20px; height:20px; animation:spin 0.8s linear infinite; display:inline-block; vertical-align:middle; }
   @keyframes spin { to{transform:rotate(360deg)} }
   .input-glow:focus { box-shadow: 0 0 0 3px rgba(14,165,233,0.15); }
-  .marker-label { color:#fff; padding:4px 8px; border-radius:6px; font-size:12px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.2); white-space:nowrap; position:relative; }
-  .marker-label::after { content:''; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%); border-left:5px solid transparent; border-right:5px solid transparent; }
-  .marker-label.client { background:#16a34a; }
-  .marker-label.client::after { border-top:5px solid #16a34a; }
-  .count-radio { display:none; }
-  .count-label { cursor:pointer; padding:3px 10px; border-radius:8px; font-size:12px; font-weight:600; border:1px solid #d9e0ed; color:#6783b7; transition:all 0.2s; }
-  .count-radio:checked + .count-label { background:#1b3a5c; color:#fff; border-color:#1b3a5c; }
+  .marker-label { color:#fff; padding:4px 8px; border-radius:6px; font-size:12px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.2); white-space:nowrap; position:relative; background:var(--c,#6783b7); }
+  .marker-label::after { content:''; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%); border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid var(--c,#6783b7); }
+  .marker-label.client { --c:#16a34a; }
+  .count-chip { cursor:pointer; padding:3px 10px; border-radius:8px; font-size:12px; font-weight:600; border:1px solid #d9e0ed; color:#6783b7; transition:all 0.2s; background:#fff; }
+  .count-chip:hover { border-color:#1b3a5c; color:#1b3a5c; }
+  .count-chip.active { background:#1b3a5c; color:#fff; border-color:#1b3a5c; }
   .admin-btn { padding:4px 8px; border-radius:8px; font-size:11px; font-weight:500; border:1px solid #d9e0ed; color:#6783b7; transition:all 0.2s; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
   .admin-btn:hover { border-color:#0ea5e9; color:#0ea5e9; background:#f0f8ff; }
+
+  /* 상세검색 바 */
+  .fbtn { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:10px; font-size:12px; font-weight:600; border:1px solid #d9e0ed; color:#1b3a5c; background:#fff; cursor:pointer; transition:all .2s; white-space:nowrap; }
+  .fbtn:hover { border-color:#0ea5e9; }
+  .fbtn.on { background:#1b3a5c; color:#fff; border-color:#1b3a5c; }
+  .fbtn .badge { background:#0ea5e9; color:#fff; border-radius:999px; font-size:10px; padding:0 6px; line-height:16px; }
+  .fpanel { position:absolute; top:calc(100% + 6px); left:0; min-width:220px; max-width:320px; max-height:300px; overflow-y:auto; background:#fff; border:1px solid #d9e0ed; border-radius:12px; box-shadow:0 10px 30px rgba(14,32,53,.18); padding:6px; z-index:40; }
+  .fpanel label { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; font-size:12px; color:#142d48; cursor:pointer; }
+  .fpanel label:hover { background:#f0f3f8; }
+  .fpanel .cnt { margin-left:auto; color:#8da2c9; font-size:11px; }
+  .fpanel .fp-head { display:flex; justify-content:space-between; align-items:center; padding:4px 8px 6px; font-size:11px; color:#6783b7; border-bottom:1px solid #f0f3f8; margin-bottom:4px; }
+  .fpanel .fp-head button { color:#0284c7; font-size:11px; }
+
+  /* 우클릭 메뉴 */
+  .ctx-menu { position:fixed; z-index:70; min-width:230px; background:#fff; border:1px solid #d9e0ed; border-radius:12px; box-shadow:0 12px 32px rgba(14,32,53,.22); padding:6px; }
+  .ctx-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; font-size:13px; color:#142d48; cursor:pointer; }
+  .ctx-item i { width:16px; text-align:center; color:#4a6fa5; }
+  .ctx-item:hover { background:#f0f3f8; }
+  .ctx-item.disabled { opacity:.4; pointer-events:none; }
+  .ctx-sep { height:1px; background:#f0f3f8; margin:4px 2px; }
+
+  /* 위치 강조 */
+  .pulse-ring { width:44px; height:44px; border-radius:50%; border:3px solid var(--c,#0ea5e9); background:rgba(14,165,233,.12); animation:pulse 1.2s ease-out infinite; }
+  @keyframes pulse { 0%{transform:scale(.4);opacity:1} 100%{transform:scale(1.6);opacity:0} }
 </style>
 </head>
 <body class="bg-navy-50 text-navy-800">
@@ -60,8 +83,8 @@ tailwind.config = {
       <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-navy-700 flex items-center justify-center">
         <i class="fa-solid fa-heart text-xl text-white"></i>
       </div>
-      <h1 class="text-2xl font-bold text-navy-800 tracking-tight">재난 심리지원 활동가 MAP</h1>
-      <p class="text-navy-500 text-sm mt-2">한국심리학회 재난심리위원회 제작</p>
+      <h1 class="text-xl font-bold text-navy-800 tracking-tight">심리지원 서비스 제공자 찾기 서비스</h1>
+      <p class="text-navy-500 text-sm mt-2">충북대학교 심리학과 상담심리연구실 제작</p>
       <p class="text-navy-400 text-xs mt-1">문의: 32robin@naver.com</p>
     </div>
     <div class="space-y-4">
@@ -85,8 +108,8 @@ tailwind.config = {
   <aside class="w-[420px] h-full bg-white shadow-xl flex flex-col z-10 flex-shrink-0">
     <div class="px-6 py-5 border-b border-navy-100">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-600 to-navy-800 flex items-center justify-center"><i class="fa-solid fa-shield-heart text-white text-sm"></i></div>
-        <div><h1 class="text-base font-bold text-navy-800 leading-tight">재난 심리지원 활동가 MAP</h1><p class="text-[11px] text-navy-400">한국심리학회 재난심리위원회 제작 · 문의: 32robin@naver.com</p></div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-600 to-navy-800 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-shield-heart text-white text-sm"></i></div>
+        <div><h1 class="text-base font-bold text-navy-800 leading-tight">심리지원 서비스 제공자 찾기 서비스</h1><p class="text-[11px] text-navy-400">충북대학교 심리학과 상담심리연구실 제작 · 문의: 32robin@naver.com</p></div>
       </div>
     </div>
 
@@ -96,9 +119,7 @@ tailwind.config = {
         <h2 class="text-xs font-semibold text-navy-500 uppercase tracking-wider"><i class="fa-solid fa-database mr-1.5 text-accent-500"></i>활동가 데이터</h2>
         <span id="data-count" class="text-[11px] text-navy-400 bg-navy-50 px-2 py-0.5 rounded-full">0명</span>
       </div>
-      <!-- 데이터 소스 표시 -->
       <div id="data-source" class="text-[11px] text-navy-400 mb-2 hidden"></div>
-      <!-- 관리자 도구 (비밀번호 보호) -->
       <div class="flex gap-2 flex-wrap">
         <button onclick="adminExcelUpload()" class="admin-btn"><i class="fa-solid fa-file-excel text-[10px]"></i>엑셀 업로드</button>
         <button onclick="adminExportJSON()" class="admin-btn"><i class="fa-solid fa-download text-[10px]"></i>JSON 내보내기</button>
@@ -108,39 +129,29 @@ tailwind.config = {
       <div id="upload-status" class="mt-2 text-xs text-navy-400 hidden"></div>
     </div>
 
-    <!-- 내담자 검색 + 필터 -->
+    <!-- 내담자 검색 -->
     <div class="px-6 py-4 border-b border-navy-100">
-      <h2 class="text-xs font-semibold text-navy-500 uppercase tracking-wider mb-3"><i class="fa-solid fa-location-dot mr-1.5 text-success-500"></i>내담자 위치 검색</h2>
+      <h2 class="text-xs font-semibold text-navy-500 uppercase tracking-wider mb-3"><i class="fa-solid fa-location-dot mr-1.5 text-success-500"></i>내담자 위치 검색(도로명주소)</h2>
       <div class="flex gap-2">
         <input id="client-address" type="text" placeholder="내담자 주소를 입력하세요" class="flex-1 px-4 py-2.5 rounded-xl border border-navy-200 text-sm focus:outline-none focus:border-accent-500 transition input-glow bg-navy-50" onkeydown="if(event.key==='Enter') searchMatch()">
         <button onclick="searchMatch()" id="search-btn" class="px-4 py-2.5 rounded-xl bg-navy-700 text-white text-sm font-medium hover:bg-navy-600 transition-all shadow-md hover:shadow-lg flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-xs"></i><span>검색</span></button>
       </div>
-      <div class="flex items-center gap-4 mt-3">
-        <label class="flex items-center gap-1.5 cursor-pointer text-xs text-navy-500"><input type="checkbox" id="filter-face" class="accent-accent-500 rounded" checked><span>대면</span></label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-xs text-navy-500"><input type="checkbox" id="filter-remote" class="accent-accent-500 rounded" checked><span>비대면</span></label>
-      </div>
-      <div class="flex items-center gap-2 mt-3">
+      <div class="flex items-center gap-2 mt-3 flex-wrap">
         <span class="text-[11px] text-navy-400 font-medium mr-1">표시 인원</span>
-        <input type="radio" name="match-count" id="cnt-5" value="5" class="count-radio" checked><label for="cnt-5" class="count-label">5명</label>
-        <input type="radio" name="match-count" id="cnt-10" value="10" class="count-radio"><label for="cnt-10" class="count-label">10명</label>
-        <input type="radio" name="match-count" id="cnt-20" value="20" class="count-radio"><label for="cnt-20" class="count-label">20명</label>
-        <input type="radio" name="match-count" id="cnt-50" value="50" class="count-radio"><label for="cnt-50" class="count-label">50명</label>
+        <input id="match-count" type="number" min="1" max="500" step="1" value="5" class="w-16 px-2 py-1 rounded-lg border border-navy-200 text-sm text-center focus:outline-none focus:border-accent-500 input-glow">
+        <span class="text-xs text-navy-400">명</span>
+        <button type="button" class="count-chip" data-n="5">5</button>
+        <button type="button" class="count-chip" data-n="10">10</button>
+        <button type="button" class="count-chip" data-n="20">20</button>
+        <button type="button" class="count-chip" data-n="50">50</button>
+        <button type="button" class="count-chip" data-n="100">100</button>
       </div>
+      <p class="text-[10px] text-navy-300 mt-1.5">직접 입력 가능 (1~500명) · 지도 우클릭으로 현재 위치/클릭 지점 기준 재검색</p>
     </div>
 
     <!-- 직역 범례 -->
     <div class="px-6 py-2.5 border-b border-navy-100">
-      <div class="flex flex-wrap gap-x-3 gap-y-1">
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#3B82F6;display:inline-block"></span>상담심리</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#8B5CF6;display:inline-block"></span>임상심리</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#06B6D4;display:inline-block"></span>상담학</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EC4899;display:inline-block"></span>심리학</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EAB308;display:inline-block"></span>간호</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#F97316;display:inline-block"></span>사회복지</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block"></span>정신의학</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block"></span>KSTSS</span>
-        <span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:#6783b7;display:inline-block"></span>기타</span>
-      </div>
+      <div id="legend" class="flex flex-wrap gap-x-3 gap-y-1"></div>
     </div>
 
     <!-- 매칭 결과 -->
@@ -154,17 +165,43 @@ tailwind.config = {
     </div>
 
     <div class="px-6 py-3 border-t border-navy-100 flex items-center justify-between">
-      <span class="text-[11px] text-navy-400">v1.2 · KPA</span>
+      <span class="text-[11px] text-navy-400">v1.3 · KPA</span>
       <button onclick="logout()" class="text-xs text-navy-400 hover:text-red-500 transition flex items-center gap-1"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
     </div>
   </aside>
 
   <main class="flex-1 relative">
     <div id="kakao-map" class="w-full h-full"></div>
-    <div id="map-badge" class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl px-4 py-2.5 shadow-lg border border-navy-100 z-10">
-      <p class="text-xs text-navy-500 font-medium"><i class="fa-solid fa-circle-info mr-1 text-accent-500"></i>내담자 주소를 검색하세요.</p>
+
+    <!-- 상세검색 바 -->
+    <div id="filter-bar" class="absolute top-4 left-4 right-16 z-20 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-navy-100 px-3 py-2 flex items-center gap-2 flex-wrap">
+      <span class="text-xs font-semibold text-navy-500 mr-1"><i class="fa-solid fa-sliders mr-1 text-accent-500"></i>상세검색</span>
+      <div class="relative" data-fkey="job"><button type="button" class="fbtn" onclick="toggleFilterPanel('job')"><span class="lbl">직역</span><span class="badge hidden"></span><i class="fa-solid fa-chevron-down text-[9px]"></i></button><div class="fpanel hidden"></div></div>
+      <div class="relative" data-fkey="cert"><button type="button" class="fbtn" onclick="toggleFilterPanel('cert')"><span class="lbl">자격증</span><span class="badge hidden"></span><i class="fa-solid fa-chevron-down text-[9px]"></i></button><div class="fpanel hidden"></div></div>
+      <div class="relative" data-fkey="field"><button type="button" class="fbtn" onclick="toggleFilterPanel('field')"><span class="lbl">활동분야</span><span class="badge hidden"></span><i class="fa-solid fa-chevron-down text-[9px]"></i></button><div class="fpanel hidden"></div></div>
+      <div class="relative" data-fkey="mode"><button type="button" class="fbtn" onclick="toggleFilterPanel('mode')"><span class="lbl">대면/비대면</span><span class="badge hidden"></span><i class="fa-solid fa-chevron-down text-[9px]"></i></button><div class="fpanel hidden"></div></div>
+      <button type="button" onclick="resetFilters()" class="text-xs text-navy-400 hover:text-red-500 transition ml-auto flex items-center gap-1"><i class="fa-solid fa-rotate-left"></i>필터 초기화</button>
     </div>
+
+    <div id="map-badge" class="absolute top-20 left-4 bg-white/90 backdrop-blur-sm rounded-xl px-4 py-2.5 shadow-lg border border-navy-100 z-10">
+      <p class="text-xs text-navy-500 font-medium"><i class="fa-solid fa-circle-info mr-1 text-accent-500"></i>내담자 주소를 검색하세요. (지도 우클릭: 재검색 메뉴)</p>
+    </div>
+
+    <!-- 검색했던 위치로 돌아가기 -->
+    <button id="btn-return-search" onclick="returnToSearch()" title="검색했던 위치로 돌아가기" class="absolute bottom-6 right-4 z-10 px-4 py-2.5 rounded-xl bg-white shadow-lg border border-navy-100 text-xs font-semibold text-navy-700 hover:bg-navy-50 hover:border-accent-500 transition flex items-center gap-2"><i class="fa-solid fa-location-crosshairs text-accent-500"></i>검색 위치로</button>
   </main>
+</div>
+
+<!-- 우클릭 메뉴 -->
+<div id="ctx-menu" class="ctx-menu hidden">
+  <div class="ctx-item" onclick="ctxResearchHere()"><i class="fa-solid fa-location-dot"></i>이 위치 기준으로 재검색</div>
+  <div class="ctx-item" onclick="ctxResearchMyLocation()"><i class="fa-solid fa-crosshairs"></i>내 현재 위치 기준으로 재검색</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-goto" onclick="ctxGoLast()"><i class="fa-solid fa-location-crosshairs"></i>검색한 위치로 화면 이동</div>
+  <div class="ctx-item" id="ctx-fit" onclick="ctxFitResults()"><i class="fa-solid fa-expand"></i>검색 결과 전체 보기</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxZoomHere()"><i class="fa-solid fa-magnifying-glass-plus"></i>여기를 중심으로 확대</div>
+  <div class="ctx-item" onclick="ctxCopyAddress()"><i class="fa-solid fa-copy"></i>이 위치 주소 복사</div>
 </div>
 
 <!-- 상세 정보 팝업 -->
@@ -192,15 +229,22 @@ let markers = [];
 let overlays = [];
 let clientMarker = null;
 let clientOverlay = null;
+let highlightOverlay = null;
+let highlightTimer = null;
 let kakaoReady = false;
-let dataSource = ''; // 'server' | 'local' | 'upload'
+let lastSearch = null;      // { lat, lng, address }
+let lastBounds = null;      // 마지막 검색 결과 범위
+let currentResults = [];    // 현재 표시 중인 결과
+let ctxLatLng = null;       // 우클릭한 지점
+
+const MAX_COUNT = 500;
 
 // ========== 관리자 비밀번호 ==========
 const ADMIN_PASSWORD = 'kpa2025';
 
 function checkAdminPassword(action) {
   const pw = prompt(`데이터 ${action}을(를) 위해 관리자 비밀번호를 입력하세요:`);
-  if (pw === null) return false; // 취소
+  if (pw === null) return false;
   if (pw !== ADMIN_PASSWORD) {
     showToast('관리자 비밀번호가 올바르지 않습니다.', 'error');
     return false;
@@ -233,6 +277,7 @@ function adminClearData() {
   if (!checkAdminPassword('초기화')) return;
   volunteersDB = [];
   localStorage.removeItem('kpa_volunteers');
+  lastSearch = null; lastBounds = null; currentResults = [];
   updateDataCount();
   clearMapMarkers();
   document.getElementById('result-list').classList.add('hidden');
@@ -242,22 +287,39 @@ function adminClearData() {
   showToast('데이터가 초기화되었습니다.', 'warning');
 }
 
-// ========== 직역별 색상 ==========
+// ========== 직역 (표시 순서 = 범례 순서) ==========
+const JOB_ORDER = ['정신의학', '임상심리', '상담심리', '심리학', '상담학', '사회복지', '간호', 'KSTSS'];
 const FIELD_COLORS = {
-  '상담심리': { bg:'#3B82F6', light:'#EFF6FF', text:'#1D4ED8', border:'#3B82F6' },
-  '임상심리': { bg:'#8B5CF6', light:'#F5F3FF', text:'#6D28D9', border:'#8B5CF6' },
-  '상담학':   { bg:'#06B6D4', light:'#ECFEFF', text:'#0891B2', border:'#06B6D4' },
-  '심리학':   { bg:'#EC4899', light:'#FDF2F8', text:'#BE185D', border:'#EC4899' },
-  '간호':     { bg:'#EAB308', light:'#FEFCE8', text:'#A16207', border:'#EAB308' },
-  '사회복지': { bg:'#F97316', light:'#FFF7ED', text:'#C2410C', border:'#F97316' },
   '정신의학': { bg:'#22C55E', light:'#F0FDF4', text:'#15803D', border:'#22C55E' },
+  '임상심리': { bg:'#8B5CF6', light:'#F5F3FF', text:'#6D28D9', border:'#8B5CF6' },
+  '상담심리': { bg:'#3B82F6', light:'#EFF6FF', text:'#1D4ED8', border:'#3B82F6' },
+  '심리학':   { bg:'#EC4899', light:'#FDF2F8', text:'#BE185D', border:'#EC4899' },
+  '상담학':   { bg:'#06B6D4', light:'#ECFEFF', text:'#0891B2', border:'#06B6D4' },
+  '사회복지': { bg:'#F97316', light:'#FFF7ED', text:'#C2410C', border:'#F97316' },
+  '간호':     { bg:'#EAB308', light:'#FEFCE8', text:'#A16207', border:'#EAB308' },
   'KSTSS':    { bg:'#EF4444', light:'#FEF2F2', text:'#B91C1C', border:'#EF4444' },
 };
 const DEFAULT_COLOR = { bg:'#6783b7', light:'#f0f3f8', text:'#4a6fa5', border:'#6783b7' };
-function getFieldColor(직역) {
-  if (!직역) return DEFAULT_COLOR;
-  for (const [key, val] of Object.entries(FIELD_COLORS)) { if (직역.includes(key)) return val; }
-  return DEFAULT_COLOR;
+function jobKey(직역) {
+  if (!직역) return '기타';
+  for (const k of JOB_ORDER) { if (직역.includes(k)) return k; }
+  return '기타';
+}
+function getFieldColor(직역) { return FIELD_COLORS[jobKey(직역)] || DEFAULT_COLOR; }
+
+// 범례 렌더링 (정신의학 → … → KSTSS → 기타)
+function renderLegend() {
+  const el = document.getElementById('legend');
+  const items = JOB_ORDER.map(k => [k, FIELD_COLORS[k].bg]).concat([['기타', DEFAULT_COLOR.bg]]);
+  el.innerHTML = items.map(([k, c]) =>
+    `<span class="text-[10px] text-navy-400 flex items-center gap-1"><span style="width:8px;height:8px;border-radius:50%;background:${c};display:inline-block"></span>${k}</span>`).join('');
+}
+
+// 예전 데이터 호환: 상담 → 상담학, 심리 → 심리학
+function normalizeVol(v) {
+  if (v.직역 === '상담') v.직역 = '상담학';
+  else if (v.직역 === '심리') v.직역 = '심리학';
+  return v;
 }
 
 // ========== 소요시간 ==========
@@ -273,9 +335,27 @@ function estimateTime(distKm) {
   return { car: carStr, walk: walkStr };
 }
 
+// ========== 표시 인원 ==========
 function getMatchCount() {
-  const el = document.querySelector('input[name="match-count"]:checked');
-  return el ? parseInt(el.value) : 5;
+  const el = document.getElementById('match-count');
+  let n = parseInt(el.value, 10);
+  if (isNaN(n) || n < 1) n = 1;
+  if (n > MAX_COUNT) n = MAX_COUNT;
+  el.value = n;
+  syncCountChips(n);
+  return n;
+}
+function syncCountChips(n) {
+  document.querySelectorAll('.count-chip').forEach(b => b.classList.toggle('active', parseInt(b.dataset.n, 10) === n));
+}
+function setupCountInput() {
+  const el = document.getElementById('match-count');
+  el.addEventListener('change', () => { getMatchCount(); if (lastSearch) performSearch(lastSearch); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { getMatchCount(); lastSearch ? performSearch(lastSearch) : searchMatch(); } });
+  document.querySelectorAll('.count-chip').forEach(b => b.addEventListener('click', () => {
+    el.value = b.dataset.n; getMatchCount(); if (lastSearch) performSearch(lastSearch);
+  }));
+  syncCountChips(5);
 }
 
 // ========== 로그인 ==========
@@ -287,7 +367,7 @@ function attemptLogin() {
     document.getElementById('main-content').classList.remove('hidden');
     document.getElementById('main-content').classList.add('fade-in');
     initMap();
-    loadData(); // 새 로딩 로직
+    loadData();
   } else {
     document.getElementById('login-error').classList.remove('hidden');
     document.getElementById('login-pw').value = '';
@@ -299,6 +379,7 @@ function logout() {
   document.getElementById('login-id').value = '';
   document.getElementById('login-pw').value = '';
   document.getElementById('login-error').classList.add('hidden');
+  hideCtx();
 }
 
 // ========== 토스트 ==========
@@ -315,6 +396,7 @@ function showToast(message, type = 'info') {
 
 // ========== 카카오맵 ==========
 function initMap() {
+  if (map) { setTimeout(() => map.relayout(), 50); return; }
   if (typeof kakao !== 'undefined' && kakao.maps && typeof kakao.maps.load === 'function') { doKakaoInit(); return; }
   const script = document.createElement('script');
   script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=26f17c8b2c7161d6de9715a0ee89f7bc&libraries=services&autoload=false';
@@ -327,6 +409,8 @@ function doKakaoInit() {
     try {
       map = new kakao.maps.Map(document.getElementById('kakao-map'), { center: new kakao.maps.LatLng(36.5, 127.5), level: 12 });
       map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      kakao.maps.event.addListener(map, 'dragstart', hideCtx);
+      kakao.maps.event.addListener(map, 'zoom_start', hideCtx);
       kakaoReady = true;
     } catch (e) { console.error('[KakaoMap]', e); showToast('카카오맵 초기화 오류', 'error'); }
   });
@@ -357,6 +441,20 @@ async function geocodeAddress(address) {
     });
   });
 }
+// 좌표 → 주소 (도로명 우선)
+async function reverseGeocode(lat, lng) {
+  try {
+    await waitForKakao();
+    return await new Promise(resolve => {
+      const gc = new kakao.maps.services.Geocoder();
+      gc.coord2Address(lng, lat, (r, s) => {
+        if (s === kakao.maps.services.Status.OK && r.length > 0) {
+          resolve((r[0].road_address && r[0].road_address.address_name) || (r[0].address && r[0].address.address_name) || '');
+        } else resolve('');
+      });
+    });
+  } catch { return ''; }
+}
 
 // ==========================================================
 //  데이터 로딩: 서버(data.json) → LocalStorage → 빈 상태
@@ -365,22 +463,19 @@ async function loadData() {
   const st = document.getElementById('upload-status');
   const src = document.getElementById('data-source');
 
-  // 1순위: GitHub 저장소의 data.json 시도
   try {
     st.classList.remove('hidden');
     st.innerHTML = '<span class="spinner mr-2"></span>서버 데이터 확인 중...';
-
-    const res = await fetch('./data.json?' + Date.now()); // 캐시 방지
+    const res = await fetch('./data.json?' + Date.now());
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json) && json.length > 0) {
-        volunteersDB = json;
+        volunteersDB = json.map(normalizeVol);
         updateDataCount();
         src.classList.remove('hidden');
         src.innerHTML = '<i class="fa-solid fa-cloud text-accent-500 mr-1"></i>서버 데이터 (data.json)에서 로드됨';
         st.innerHTML = `<i class="fa-solid fa-circle-check text-success-500 mr-1"></i>서버 데이터 ${volunteersDB.length}명 로드 완료`;
         showToast(`서버에서 ${volunteersDB.length}명의 데이터를 불러왔습니다.`, 'success');
-        // 로컬에도 캐싱
         try { localStorage.setItem('kpa_volunteers', JSON.stringify(volunteersDB)); } catch {}
         return;
       }
@@ -389,13 +484,12 @@ async function loadData() {
     console.log('[Data] 서버 data.json 로드 실패, 로컬 확인 중...');
   }
 
-  // 2순위: LocalStorage
   try {
     const stored = localStorage.getItem('kpa_volunteers');
     if (stored) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        volunteersDB = parsed;
+        volunteersDB = parsed.map(normalizeVol);
         updateDataCount();
         src.classList.remove('hidden');
         src.innerHTML = '<i class="fa-solid fa-hard-drive text-navy-400 mr-1"></i>브라우저 로컬 데이터에서 로드됨';
@@ -406,7 +500,6 @@ async function loadData() {
     }
   } catch {}
 
-  // 3순위: 데이터 없음
   st.classList.remove('hidden');
   st.innerHTML = '<i class="fa-solid fa-circle-info text-navy-400 mr-1"></i>등록된 데이터가 없습니다. 엑셀을 업로드하세요.';
 }
@@ -424,7 +517,7 @@ async function handleExcelUpload(event) {
     const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' });
     if (!json.length) { showToast('데이터 없음','error'); st.classList.add('hidden'); return; }
     const cm = detectColumns(json[0]);
-    const vols = json.map((r,i) => ({
+    const vols = json.map((r,i) => normalizeVol({
       id:i, 직역:String(r[cm.직역]||''), 이름:String(r[cm.이름]||''), 이메일:String(r[cm.이메일]||''),
       전화번호:String(r[cm.전화번호]||''), 소속기관:String(r[cm.소속기관]||''), 주소:String(r[cm.주소]||'').trim(),
       자격증:String(r[cm.자격증]||''), 경력내용:String(r[cm.경력내용]||''), 활동분야:String(r[cm.활동분야]||''),
@@ -458,7 +551,117 @@ function detectColumns(r) {
     활동분야:f(['활동분야','활동','분야','전문']), 대면비대면:f(['대면','비대면','방식','mode']) };
 }
 
-function updateDataCount() { document.getElementById('data-count').textContent = `${volunteersDB.length}명`; }
+function updateDataCount() {
+  document.getElementById('data-count').textContent = `${volunteersDB.length}명`;
+  buildFilterBar();
+}
+
+// ==========================================================
+//  상세검색 바 (직역 · 자격증 · 활동분야 · 대면/비대면)
+// ==========================================================
+const filters = { job:new Set(), cert:new Set(), field:new Set(), mode:'' };
+const MODE_OPTIONS = [
+  { v:'',       t:'전체' },
+  { v:'face',   t:'대면 가능 (대면, 병행)' },
+  { v:'remote', t:'비대면 가능 (비대면, 병행)' },
+  { v:'both',   t:'병행 (대면·비대면 모두)' },
+];
+const FILTER_LABEL = { job:'직역', cert:'자격증', field:'활동분야', mode:'대면/비대면' };
+
+function modeFlags(v) {
+  const parts = String(v.대면비대면 || '').split('/').map(s => s.trim());
+  return { face: parts.includes('대면'), remote: parts.includes('비대면') };
+}
+function passesFilters(v) {
+  if (filters.job.size && !filters.job.has(jobKey(v.직역))) return false;
+  if (filters.cert.size && !filters.cert.has(v.자격증)) return false;
+  if (filters.field.size && !filters.field.has(v.활동분야)) return false;
+  if (filters.mode) {
+    const m = modeFlags(v);
+    if (filters.mode === 'face' && !m.face) return false;
+    if (filters.mode === 'remote' && !m.remote) return false;
+    if (filters.mode === 'both' && !(m.face && m.remote)) return false;
+  }
+  return true;
+}
+function countBy(fn) {
+  const c = new Map();
+  volunteersDB.forEach(v => { const k = fn(v); if (k) c.set(k, (c.get(k) || 0) + 1); });
+  return c;
+}
+function buildFilterBar() {
+  // 직역: 지정 순서 + 기타
+  const jobCnt = countBy(v => jobKey(v.직역));
+  const jobOpts = JOB_ORDER.concat(['기타']).filter(k => jobCnt.has(k)).map(k => ({ v:k, t:k, n:jobCnt.get(k) }));
+  const certCnt = countBy(v => v.자격증);
+  const certOpts = [...certCnt.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'ko')).map(([k,n]) => ({ v:k, t:k, n }));
+  const fieldCnt = countBy(v => v.활동분야);
+  const fieldOpts = [...fieldCnt.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'ko')).map(([k,n]) => ({ v:k, t:k, n }));
+  // 사라진 옵션 선택 해제
+  ['job','cert','field'].forEach(key => {
+    const valid = new Set((key==='job'?jobOpts:key==='cert'?certOpts:fieldOpts).map(o => o.v));
+    [...filters[key]].forEach(x => { if (!valid.has(x)) filters[key].delete(x); });
+  });
+  renderPanel('job', jobOpts, true);
+  renderPanel('cert', certOpts, true);
+  renderPanel('field', fieldOpts, true);
+  renderPanel('mode', MODE_OPTIONS, false);
+  updateFilterBadges();
+}
+function renderPanel(key, opts, multi) {
+  const wrap = document.querySelector(`[data-fkey="${key}"]`);
+  const panel = wrap.querySelector('.fpanel');
+  let html = '';
+  if (multi) html += `<div class="fp-head"><span>${FILTER_LABEL[key]} (복수 선택)</span><button type="button" onclick="clearFilter('${key}')">선택 해제</button></div>`;
+  if (!opts.length) html += '<div class="px-3 py-2 text-xs text-navy-300">데이터가 없습니다.</div>';
+  opts.forEach((o, i) => {
+    const id = `f-${key}-${i}`;
+    if (multi) {
+      html += `<label for="${id}"><input type="checkbox" id="${id}" data-key="${key}" data-val="${escapeAttr(o.v)}" ${filters[key].has(o.v)?'checked':''}><span>${escapeHtml(o.t)}</span><span class="cnt">${o.n}</span></label>`;
+    } else {
+      html += `<label for="${id}"><input type="radio" name="f-mode" id="${id}" data-key="mode" data-val="${o.v}" ${filters.mode===o.v?'checked':''}><span>${escapeHtml(o.t)}</span></label>`;
+    }
+  });
+  panel.innerHTML = html;
+  panel.querySelectorAll('input').forEach(inp => inp.addEventListener('change', onFilterChange));
+}
+function onFilterChange(e) {
+  const key = e.target.dataset.key, val = e.target.dataset.val;
+  if (key === 'mode') { filters.mode = val; }
+  else if (e.target.checked) filters[key].add(val); else filters[key].delete(val);
+  updateFilterBadges();
+  if (lastSearch) performSearch(lastSearch);
+}
+function clearFilter(key) {
+  if (key === 'mode') filters.mode = ''; else filters[key].clear();
+  buildFilterBar();
+  if (lastSearch) performSearch(lastSearch);
+}
+function resetFilters() {
+  filters.job.clear(); filters.cert.clear(); filters.field.clear(); filters.mode = '';
+  buildFilterBar();
+  if (lastSearch) performSearch(lastSearch);
+}
+function updateFilterBadges() {
+  ['job','cert','field','mode'].forEach(key => {
+    const wrap = document.querySelector(`[data-fkey="${key}"]`);
+    const btn = wrap.querySelector('.fbtn'), badge = wrap.querySelector('.badge');
+    const n = key === 'mode' ? (filters.mode ? 1 : 0) : filters[key].size;
+    btn.classList.toggle('on', n > 0);
+    badge.classList.toggle('hidden', n === 0);
+    badge.textContent = n;
+  });
+}
+function toggleFilterPanel(key) {
+  const panels = document.querySelectorAll('#filter-bar .fpanel');
+  panels.forEach(p => { if (p.parentElement.dataset.fkey !== key) p.classList.add('hidden'); });
+  const p = document.querySelector(`[data-fkey="${key}"] .fpanel`);
+  p.classList.toggle('hidden');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#filter-bar')) document.querySelectorAll('#filter-bar .fpanel').forEach(p => p.classList.add('hidden'));
+  if (!e.target.closest('#ctx-menu')) hideCtx();
+});
 
 // ========== 하버사인 ==========
 function haversineDistance(lat1,lng1,lat2,lng2) {
@@ -476,59 +679,99 @@ async function searchMatch() {
   btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
   try {
     const cc=await geocodeAddress(address);
-    const fF=document.getElementById('filter-face').checked, fR=document.getElementById('filter-remote').checked;
-    let filtered=volunteersDB.filter(v=>{
-      if(fF&&fR)return true; if(fF&&!fR)return !v.대면비대면.includes('비대면');
-      if(!fF&&fR)return v.대면비대면.includes('비대면'); return true;
-    });
-    if(!filtered.length){showToast('필터 조건에 맞는 활동가 없음','warning');return;}
-    const wd=filtered.map(v=>({...v,distance:haversineDistance(cc.lat,cc.lng,v.lat,v.lng)}));
-    wd.sort((a,b)=>a.distance-b.distance);
-    const topN=wd.slice(0,getMatchCount());
-    renderResults(topN); renderMap(cc,topN);
-    document.getElementById('map-badge').classList.add('hidden');
+    performSearch({ lat:cc.lat, lng:cc.lng, address });
   } catch(e){console.error(e);showToast('주소를 찾을 수 없습니다.','error');}
   finally{btn.innerHTML='<i class="fa-solid fa-magnifying-glass text-xs"></i><span>검색</span>';btn.disabled=false;}
 }
 
+// 좌표 기준 검색 실행 (주소 검색 / 우클릭 재검색 / 필터·인원 변경 공용)
+function performSearch(cc) {
+  if(!volunteersDB.length){showToast('먼저 데이터를 업로드해주세요.','warning');return;}
+  lastSearch = { lat:cc.lat, lng:cc.lng, address:cc.address || '' };
+  const filtered = volunteersDB.filter(passesFilters);
+  if(!filtered.length){
+    currentResults = [];
+    renderResults([], 0);
+    if (map) { clearMapMarkers(); drawClient(cc); }
+    showToast('필터 조건에 맞는 활동가가 없습니다.','warning');
+    return;
+  }
+  const wd = filtered.map(v=>({...v,distance:haversineDistance(cc.lat,cc.lng,v.lat,v.lng)}));
+  wd.sort((a,b)=>a.distance-b.distance);
+  const want = getMatchCount();
+  const topN = wd.slice(0, want);
+  if (topN.length < want) showToast(`조건에 맞는 활동가가 ${topN.length}명입니다.`, 'info');
+  currentResults = topN;
+  renderResults(topN, filtered.length);
+  renderMap(cc, topN);
+  document.getElementById('map-badge').classList.add('hidden');
+}
+
 // ========== 유틸 ==========
 function escapeHtml(s){if(!s)return '';const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function escapeAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function truncate(s,l){return s.length>l?s.slice(0,l)+'…':s;}
 
 // ========== 결과 렌더링 ==========
-function renderResults(topN) {
+function renderResults(topN, filteredTotal) {
   const listEl=document.getElementById('result-list');
   document.getElementById('result-placeholder').classList.add('hidden');
   listEl.classList.remove('hidden'); listEl.innerHTML='';
+  const summary=document.createElement('div');
+  summary.className='text-[11px] text-navy-400 pb-1';
+  summary.innerHTML=`<i class="fa-solid fa-list-ol mr-1 text-accent-500"></i>가까운 순 <b class="text-navy-600">${topN.length}명</b> 표시` + (filteredTotal?` · 조건에 맞는 활동가 ${filteredTotal}명 중`:'');
+  listEl.appendChild(summary);
   topN.forEach((v,i)=>{
     const distStr=v.distance<1?`${(v.distance*1000).toFixed(0)}m`:`${v.distance.toFixed(1)}km`;
     const color=getFieldColor(v.직역); const time=estimateTime(v.distance);
     const card=document.createElement('div');
-    card.className='volunteer-card bg-white rounded-xl p-3.5 cursor-pointer border border-navy-100 fade-in';
+    card.className='volunteer-card bg-white rounded-xl border border-navy-100 fade-in flex items-stretch overflow-hidden';
     card.style.animationDelay=`${Math.min(i,10)*0.06}s`; card.style.borderLeftColor=color.border;
-    card.onclick=()=>showDetail(v,i+1);
     card.innerHTML=`
-      <div class="flex items-start gap-3">
-        <div class="rank-badge" style="background:${color.bg}">${i+1}</div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-sm text-navy-800">${escapeHtml(v.이름)}</span>
-            <span class="text-xs font-medium px-2 py-0.5 rounded-full" style="background:${color.light};color:${color.text}">${distStr}</span>
-          </div>
-          <p class="text-xs text-navy-400 mt-0.5 truncate">${escapeHtml(v.소속기관)||'소속 미등록'}</p>
-          <div class="flex items-center gap-2 mt-1">
-            ${v.직역?`<span class="text-[11px] px-1.5 py-0.5 rounded font-medium" style="background:${color.light};color:${color.text}">${escapeHtml(v.직역)}</span>`:''}
-            ${v.대면비대면?`<span class="text-[11px] bg-success-500/10 text-success-600 px-1.5 py-0.5 rounded">${escapeHtml(v.대면비대면)}</span>`:''}
-          </div>
-          <div class="flex items-center gap-3 mt-1.5 text-[10px] text-navy-400">
-            <span><i class="fa-solid fa-car mr-0.5"></i>${time.car}</span>
-            <span><i class="fa-solid fa-person-walking mr-0.5"></i>${time.walk}</span>
+      <div class="flex-[3] min-w-0 p-3.5 cursor-pointer" data-main>
+        <div class="flex items-start gap-3">
+          <div class="rank-badge" style="background:${color.bg}">${i+1}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm text-navy-800 truncate">${escapeHtml(v.이름)}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0" style="background:${color.light};color:${color.text}">${distStr}</span>
+            </div>
+            <p class="text-xs text-navy-400 mt-0.5 truncate">${escapeHtml(v.소속기관)||'소속 미등록'}</p>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              ${v.직역?`<span class="text-[11px] px-1.5 py-0.5 rounded font-medium" style="background:${color.light};color:${color.text}">${escapeHtml(v.직역)}</span>`:''}
+              ${v.대면비대면?`<span class="text-[11px] bg-success-500/10 text-success-600 px-1.5 py-0.5 rounded">${escapeHtml(v.대면비대면)}</span>`:''}
+            </div>
+            <div class="flex items-center gap-3 mt-1.5 text-[10px] text-navy-400">
+              <span><i class="fa-solid fa-car mr-0.5"></i>${time.car}</span>
+              <span><i class="fa-solid fa-person-walking mr-0.5"></i>${time.walk}</span>
+            </div>
           </div>
         </div>
-        <i class="fa-solid fa-chevron-right text-navy-300 text-xs mt-1"></i>
-      </div>`;
+      </div>
+      <button type="button" data-goto class="flex-[1] border-l border-navy-100 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-accent-600 hover:bg-accent-500 hover:text-white transition px-1" title="지도에서 이 활동가 위치로 이동">
+        <i class="fa-solid fa-map-pin text-sm"></i><span>지도<br>위치로</span>
+      </button>`;
+    card.querySelector('[data-main]').onclick=()=>showDetail(v,i+1);
+    card.querySelector('[data-goto]').onclick=(e)=>{e.stopPropagation();focusVolunteer(i);};
     listEl.appendChild(card);
   });
+}
+
+// ========== 활동가 위치로 이동 ==========
+function focusVolunteer(i) {
+  const v = currentResults[i];
+  if (!v || !map) return;
+  const pos = new kakao.maps.LatLng(v.lat, v.lng);
+  map.setLevel(3);
+  map.panTo(pos);
+  if (highlightOverlay) highlightOverlay.setMap(null);
+  if (highlightTimer) clearTimeout(highlightTimer);
+  const c = getFieldColor(v.직역).bg;
+  highlightOverlay = new kakao.maps.CustomOverlay({
+    position: pos, xAnchor: .5, yAnchor: .5, zIndex: 1,
+    content: `<div class="pulse-ring" style="--c:${c}"></div>`, map: map
+  });
+  highlightTimer = setTimeout(() => { if (highlightOverlay) highlightOverlay.setMap(null); highlightOverlay = null; }, 4500);
 }
 
 // ========== 상세 팝업 ==========
@@ -561,26 +804,127 @@ function clearMapMarkers(){
   markers.forEach(m=>m.setMap(null));overlays.forEach(o=>o.setMap(null));markers=[];overlays=[];
   if(clientMarker){clientMarker.setMap(null);clientMarker=null;}
   if(clientOverlay){clientOverlay.setMap(null);clientOverlay=null;}
+  if(highlightOverlay){highlightOverlay.setMap(null);highlightOverlay=null;}
 }
-function renderMap(cc,topN){
-  if(!map)return; clearMapMarkers();
+function drawClient(cc){
   const cp=new kakao.maps.LatLng(cc.lat,cc.lng);
   clientMarker=new kakao.maps.Marker({position:cp,map:map,image:new kakao.maps.MarkerImage('https://t1.daumcdn.net/localimg/localimages/07/mapapidoc/markerStar.png',new kakao.maps.Size(24,35)),zIndex:10});
-  clientOverlay=new kakao.maps.CustomOverlay({position:cp,content:'<div class="marker-label client"><i class="fa-solid fa-user" style="margin-right:4px"></i>내담자</div>',yAnchor:2.2,map:map});
+  clientOverlay=new kakao.maps.CustomOverlay({position:cp,content:'<div class="marker-label client"><i class="fa-solid fa-user" style="margin-right:4px"></i>내담자</div>',yAnchor:2.2,map:map,zIndex:10});
+  return cp;
+}
+// 직역 색상 원형 마커 (순위 번호 포함)
+function makeMarkerImage(color, rank) {
+  const fs = rank > 99 ? 9 : rank > 9 ? 11 : 12;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="${color}" stroke="#fff" stroke-width="2.5"/><text x="15" y="19.5" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${rank}</text></svg>`;
+  return new kakao.maps.MarkerImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), new kakao.maps.Size(30,30), { offset:new kakao.maps.Point(15,15) });
+}
+const LABEL_LIMIT = 30; // 이름 라벨은 상위 N명까지만 표시 (겹침 방지)
+function renderMap(cc,topN){
+  if(!map)return; clearMapMarkers();
+  const cp=drawClient(cc);
   const bounds=new kakao.maps.LatLngBounds(); bounds.extend(cp);
   topN.forEach((v,i)=>{
     const color=getFieldColor(v.직역); const pos=new kakao.maps.LatLng(v.lat,v.lng); bounds.extend(pos);
-    const m=new kakao.maps.Marker({position:pos,map:map,zIndex:5}); markers.push(m);
+    const m=new kakao.maps.Marker({position:pos,map:map,zIndex:5,image:makeMarkerImage(color.bg,i+1),title:`${i+1}. ${v.이름} (${v.직역})`}); markers.push(m);
     const dl=v.distance<1?(v.distance*1000).toFixed(0)+'m':v.distance.toFixed(1)+'km';
-    const o=new kakao.maps.CustomOverlay({position:pos,
-      content:`<div class="marker-label" style="background:${color.bg}"><span style="margin-right:3px">${i+1}</span>${escapeHtml(v.이름)} (${dl})</div><style>.marker-label[style*="${color.bg}"]::after{border-top:5px solid ${color.bg}}</style>`,
-      yAnchor:2.2,map:map}); overlays.push(o);
+    if (i < LABEL_LIMIT) {
+      const o=new kakao.maps.CustomOverlay({position:pos,
+        content:`<div class="marker-label" style="--c:${color.bg}"><span style="margin-right:3px">${i+1}</span>${escapeHtml(v.이름)} (${dl})</div>`,
+        yAnchor:2.0,map:map}); overlays.push(o);
+    }
     kakao.maps.event.addListener(m,'click',()=>showDetail(v,i+1));
   });
+  lastBounds = bounds;
   map.setBounds(bounds,80);
 }
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup();});
+// ========== 검색 위치 복귀 / 전체 보기 ==========
+function returnToSearch() {
+  if (!map || !lastSearch) { showToast('검색한 위치가 없습니다. 먼저 주소를 검색해주세요.', 'warning'); return; }
+  if (lastBounds) map.setBounds(lastBounds, 80);
+  else map.setCenter(new kakao.maps.LatLng(lastSearch.lat, lastSearch.lng));
+}
+
+// ==========================================================
+//  지도 우클릭 메뉴
+// ==========================================================
+function setupContextMenu() {
+  const mapEl = document.getElementById('kakao-map');
+  mapEl.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (!map) return;
+    const r = mapEl.getBoundingClientRect();
+    ctxLatLng = map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(e.clientX - r.left, e.clientY - r.top));
+    showCtx(e.clientX, e.clientY);
+  });
+  // 상단 바·버튼 위에서는 브라우저 기본 메뉴 유지
+  window.addEventListener('blur', hideCtx);
+}
+function showCtx(x, y) {
+  const el = document.getElementById('ctx-menu');
+  document.getElementById('ctx-goto').classList.toggle('disabled', !lastSearch);
+  document.getElementById('ctx-fit').classList.toggle('disabled', !lastBounds);
+  el.classList.remove('hidden');
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.min(x, window.innerWidth - w - 8) + 'px';
+  el.style.top = Math.min(y, window.innerHeight - h - 8) + 'px';
+}
+function hideCtx() { document.getElementById('ctx-menu').classList.add('hidden'); }
+
+async function ctxResearchHere() {
+  const ll = ctxLatLng; hideCtx();
+  if (!ll) return;
+  if (!volunteersDB.length) { showToast('먼저 데이터를 업로드해주세요.', 'warning'); return; }
+  const lat = ll.getLat(), lng = ll.getLng();
+  const addr = (await reverseGeocode(lat, lng)) || '지도에서 선택한 위치';
+  document.getElementById('client-address').value = addr;
+  performSearch({ lat, lng, address: addr });
+  showToast('선택한 위치 기준으로 재검색했습니다.', 'success');
+}
+function ctxResearchMyLocation() {
+  hideCtx();
+  if (!volunteersDB.length) { showToast('먼저 데이터를 업로드해주세요.', 'warning'); return; }
+  if (!navigator.geolocation) { showToast('이 브라우저는 현재 위치를 지원하지 않습니다.', 'error'); return; }
+  showToast('현재 위치를 확인하는 중입니다...', 'info');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    const addr = (await reverseGeocode(lat, lng)) || '내 현재 위치';
+    document.getElementById('client-address').value = addr;
+    performSearch({ lat, lng, address: addr });
+    showToast('현재 위치 기준으로 재검색했습니다.', 'success');
+  }, err => {
+    showToast(err.code === 1 ? '위치 권한이 거부되었습니다. 브라우저 설정에서 허용해주세요.' : '현재 위치를 가져올 수 없습니다.', 'error');
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+function ctxGoLast() {
+  hideCtx();
+  if (!map || !lastSearch) { showToast('검색한 위치가 없습니다. 먼저 주소를 검색해주세요.', 'warning'); return; }
+  map.setLevel(Math.min(map.getLevel(), 5));
+  map.panTo(new kakao.maps.LatLng(lastSearch.lat, lastSearch.lng));
+}
+function ctxFitResults() { hideCtx(); if (lastBounds) map.setBounds(lastBounds, 80); }
+function ctxZoomHere() {
+  const ll = ctxLatLng; hideCtx();
+  if (!ll) return;
+  map.setLevel(Math.max(1, map.getLevel() - 2), { anchor: ll, animate: true });
+}
+async function ctxCopyAddress() {
+  const ll = ctxLatLng; hideCtx();
+  if (!ll) return;
+  const addr = await reverseGeocode(ll.getLat(), ll.getLng());
+  if (!addr) { showToast('이 위치의 주소를 찾을 수 없습니다.', 'warning'); return; }
+  try { await navigator.clipboard.writeText(addr); showToast(`주소를 복사했습니다: ${escapeHtml(addr)}`, 'success'); }
+  catch { prompt('주소를 복사하세요:', addr); }
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePopup();hideCtx();document.querySelectorAll('#filter-bar .fpanel').forEach(p=>p.classList.add('hidden'));}});
+window.addEventListener('resize', () => { if (map) map.relayout(); });
+
+// 초기화
+renderLegend();
+setupCountInput();
+setupContextMenu();
+buildFilterBar();
 </script>
 </body>
 </html>
